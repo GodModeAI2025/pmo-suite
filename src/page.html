@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#5E50D8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src %%HASH%%; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; worker-src blob:; frame-src https://login.microsoftonline.com 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>PMO Suite · Portfolio</title>
+<link rel="icon" href="%%ICON%%">
+<style>%%STYLE%%</style>
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs>%%ICONS%%</defs></svg>
+<div id="frame">
+<aside id="side" aria-label="Arbeitsbereich"></aside>
+<button id="veil" type="button" aria-label="Navigation schließen" data-act="hideNav" hidden></button>
+<div id="canvas">
+<header id="bar"></header>
+<div id="notice"></div>
+<main id="main" tabindex="-1"><div class="init"><img alt="" src="%%ICON%%" width="58" height="58"><strong>PMO Suite</strong><p id="boot">Arbeitsbereich wird geöffnet …</p><noscript>Bitte aktiviere JavaScript in diesem Browser.</noscript></div></main>
+</div>
+</div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<div id="timerStatus" aria-live="off"></div>
+<dialog id="dialog" aria-labelledby="modalHeading"></dialog>
+<dialog id="choice" aria-labelledby="choiceHeading"></dialog>
+<dialog id="consent" aria-labelledby="consentHeading"></dialog>
+<input id="picker" type="file" hidden>
+<section id="paper"></section>
+<template id="legal">%%NOTICES%%</template>
+<script>%%SCRIPT%%</script>
+</body></html>
