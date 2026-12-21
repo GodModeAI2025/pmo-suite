@@ -1,0 +1,9 @@
+node_modules/
+artifacts/
+coverage/
+data/
+private/
+.env*
+.DS_Store
+*.sqlite*
+.cache/
