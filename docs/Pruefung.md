@@ -1,6 +1,8 @@
-# Prüfstand der PMO Suite 1.0.0
+# Prüfstand der PMO Suite 1.0.1
 
 Am 21. Dezember 2026 wurde die aus dem Quellcode erzeugte HTML-Datei mit eigenen Browserprofilen und erfundenen Daten geprüft. Die Befunde beziehen sich auf die dokumentierten Abläufe und den Zustand der Testumgebung. Die Prüfläufe speichern im optionalen Nachweisordner die SHA-256-Prüfsumme der getesteten Datei.
+
+Der ergänzte GitHub-Link führt zum privaten Projekt. Die Layoutprüfungen kontrollieren Symbol, Ziel, Beschriftung und Erreichbarkeit. In neun zusätzlichen Browserproben bei 320, 390 und 1.440 Pixeln öffnete sich je ein neuer Tab ohne Zugriff auf das Ursprungsfenster. Dabei wurde die Zielanfrage abgefangen. Der GitHub-Zugang wurde getrennt geprüft.
 
 ## Was wurde geprüft?
 
