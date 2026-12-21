@@ -36,7 +36,7 @@ export const link = (url, content, cls = 'text-link', label = '') =>
     : ''
 export const repoLink = () =>
   __PROJECT_URL__
-    ? link(__PROJECT_URL__, I('Github', 21), 'icon-btn git', 'PMO Suite auf GitHub, neuer Tab')
+    ? link(__PROJECT_URL__, I('Github', 21), 'icon-btn git', 'Privates Projekt auf GitHub öffnen, neuer Tab')
     : iconBtn('code', 'GitHub und Quellpaket', 'Github', '', 'git')
 export const chip = (text, color = 'slate', dot = false) =>
   `<span class="chip ${color}">${dot ? '<i></i>' : ''}${esc(text)}</span>`

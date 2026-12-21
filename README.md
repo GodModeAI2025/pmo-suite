@@ -2,6 +2,8 @@
 
 Plane Vorhaben, entscheide über Projektanträge und vergleiche Termine, Arbeitsaufwand und Kosten. Der Einstieg ist eine einzelne deutschsprachige HTML-Datei. Sie enthält Oberfläche, Symbole, Schrift, Importfunktionen und Beispieldaten.
 
+[Quellcode auf GitHub](https://github.com/GodModeAI2025/pmo-suite) · Das Repository ist privat. Das GitHub-Symbol öffnet es für berechtigte Personen in einem neuen Tab. Die Projektbestände bleiben davon getrennt.
+
 ## Sofort ausprobieren
 
 1. Lade [index.html](./index.html) als Datei herunter und öffne sie im Browser. JavaScript muss aktiv sein.
