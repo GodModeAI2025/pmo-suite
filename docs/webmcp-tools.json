@@ -1,0 +1,838 @@
+[
+  {
+    "name": "pmo_portfolio",
+    "title": "Portfolioüberblick",
+    "description": "Liest Portfoliokennzahlen und die Liste der Portfolios. Standardmäßig alle laufenden, geplanten, pausierten und abgeschlossenen Projekte. Geldwerte in Eurocent.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "portfolio": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Portfolio-ID aus pmo_portfolio"
+        }
+      },
+      "additionalProperties": false,
+      "required": []
+    },
+    "readOnly": true
+  },
+  {
+    "name": "pmo_projects",
+    "title": "Projekte suchen",
+    "description": "Listet Projekt-IDs, Titel, Nummern, Termine, Ampel und Fortschritt. Archiv nur bei explizitem Filter.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "portfolio": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Portfolio-ID aus pmo_portfolio"
+        },
+        "q": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Suchbegriffe im Titel"
+        },
+        "phase": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Projektphase",
+          "enum": [
+            "planned",
+            "active",
+            "hold",
+            "done",
+            "archived"
+          ]
+        },
+        "health": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Ampel",
+          "enum": [
+            "good",
+            "warn",
+            "bad"
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Anzahl, sonst 25",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "offset": {
+          "type": "integer",
+          "description": "Ab welcher Position, ab 0",
+          "minimum": 0,
+          "maximum": 20000
+        }
+      },
+      "additionalProperties": false,
+      "required": []
+    },
+    "readOnly": true
+  },
+  {
+    "name": "pmo_tasks",
+    "title": "Aufgaben finden",
+    "description": "Sucht Aufgaben mit Fristen, Status, Voraussetzungen und Verantwortung. Optional auf ein Projekt oder überfällige Aufgaben eingrenzen.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "project": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Projekt-ID aus pmo_projects"
+        },
+        "q": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Suchbegriffe im Titel"
+        },
+        "person": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Personen-ID aus pmo_capacity"
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Bearbeitungsstand",
+          "enum": [
+            "todo",
+            "doing",
+            "review",
+            "done"
+          ]
+        },
+        "late": {
+          "type": "boolean",
+          "description": "Nur überfällige offene Aufgaben"
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Anzahl, sonst 25",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "offset": {
+          "type": "integer",
+          "description": "Ab welcher Position, ab 0",
+          "minimum": 0,
+          "maximum": 20000
+        }
+      },
+      "additionalProperties": false,
+      "required": []
+    },
+    "readOnly": true
+  },
+  {
+    "name": "pmo_milestones",
+    "title": "Meilensteine",
+    "description": "Zeigt Meilensteine nach Fälligkeit. Auf Wunsch nach Projekt und Zeitraum filtern.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "project": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Projekt-ID aus pmo_projects"
+        },
+        "start": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10,
+          "description": "Beginn (JJJJ-MM-TT)",
+          "format": "date"
+        },
+        "end": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10,
+          "description": "Fälligkeit (JJJJ-MM-TT)",
+          "format": "date"
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Anzahl, sonst 25",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "offset": {
+          "type": "integer",
+          "description": "Ab welcher Position, ab 0",
+          "minimum": 0,
+          "maximum": 20000
+        }
+      },
+      "additionalProperties": false,
+      "required": []
+    },
+    "readOnly": true
+  },
+  {
+    "name": "pmo_finances",
+    "title": "Projektkosten",
+    "description": "Vergleicht Budget, Plan, Ist, Prognose, Einnahmen und Marge je Projekt. Alle Geldwerte in Eurocent.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "project": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Projekt-ID aus pmo_projects"
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Anzahl, sonst 25",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "offset": {
+          "type": "integer",
+          "description": "Ab welcher Position, ab 0",
+          "minimum": 0,
+          "maximum": 20000
+        }
+      },
+      "additionalProperties": false,
+      "required": []
+    },
+    "readOnly": true
+  },
+  {
+    "name": "pmo_sales",
+    "title": "Vertriebschancen",
+    "description": "Liest Stufe, Auftragswert, gewichtete offene Chance in Eurocent und Termin je Vertriebsprojekt. Keine Kontaktdaten oder Gesprächsnotizen.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "portfolio": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Portfolio-ID aus pmo_portfolio"
+        },
+        "project": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Projekt-ID aus pmo_projects"
+        },
+        "stage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Vertriebsphase",
+          "enum": [
+            "lead",
+            "offer",
+            "talks",
+            "won",
+            "lost"
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Anzahl, sonst 25",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "offset": {
+          "type": "integer",
+          "description": "Ab welcher Position, ab 0",
+          "minimum": 0,
+          "maximum": 20000
+        }
+      },
+      "additionalProperties": false,
+      "required": []
+    },
+    "readOnly": true
+  },
+  {
+    "name": "pmo_capacity",
+    "title": "Kapazität",
+    "description": "Zeigt Personen-IDs, Namen und Kapazität in Minuten inklusive Überlastung. Standardmäßig die aktuelle Woche.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "person": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Personen-ID aus pmo_capacity"
+        },
+        "start": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10,
+          "description": "Beginn (JJJJ-MM-TT)",
+          "format": "date"
+        },
+        "days": {
+          "type": "integer",
+          "description": "Anzahl Kalendertage",
+          "minimum": 1,
+          "maximum": 31
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Anzahl, sonst 25",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "offset": {
+          "type": "integer",
+          "description": "Ab welcher Position, ab 0",
+          "minimum": 0,
+          "maximum": 20000
+        }
+      },
+      "additionalProperties": false,
+      "required": []
+    },
+    "readOnly": true
+  },
+  {
+    "name": "pmo_risks",
+    "title": "Risiken",
+    "description": "Listet Risiken absteigend nach Eintrittswahrscheinlichkeit mal Auswirkung. Keine Freitexte außer Titeln.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "project": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Projekt-ID aus pmo_projects"
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Risikostatus",
+          "enum": [
+            "open",
+            "monitor",
+            "closed"
+          ]
+        },
+        "minimum": {
+          "type": "integer",
+          "description": "Mindestwert",
+          "minimum": 1,
+          "maximum": 25
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Anzahl, sonst 25",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "offset": {
+          "type": "integer",
+          "description": "Ab welcher Position, ab 0",
+          "minimum": 0,
+          "maximum": 20000
+        }
+      },
+      "additionalProperties": false,
+      "required": []
+    },
+    "readOnly": true
+  },
+  {
+    "name": "pmo_decisions",
+    "title": "Entscheidungsbedarf",
+    "description": "Zeigt Termine, Titel und Status von Beschlüssen. Enthält keine Begründungen.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "project": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Projekt-ID aus pmo_projects"
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Beschlussstatus",
+          "enum": [
+            "open",
+            "yes",
+            "no"
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Anzahl, sonst 25",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "offset": {
+          "type": "integer",
+          "description": "Ab welcher Position, ab 0",
+          "minimum": 0,
+          "maximum": 20000
+        }
+      },
+      "additionalProperties": false,
+      "required": []
+    },
+    "readOnly": true
+  },
+  {
+    "name": "pmo_requests",
+    "title": "Projektanträge",
+    "description": "Liest die Priorisierung nach Nutzwert und die Freigabestände der Anträge.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "portfolio": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Portfolio-ID aus pmo_portfolio"
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Stand des Antrags",
+          "enum": [
+            "draft",
+            "review",
+            "approved",
+            "declined"
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Anzahl, sonst 25",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "offset": {
+          "type": "integer",
+          "description": "Ab welcher Position, ab 0",
+          "minimum": 0,
+          "maximum": 20000
+        }
+      },
+      "additionalProperties": false,
+      "required": []
+    },
+    "readOnly": true
+  },
+  {
+    "name": "pmo_scenario",
+    "title": "Budget simulieren",
+    "description": "Rechnet zusätzliche Antragsbudgets je Portfolio in Eurocent durch. Ohne Auswahl alle Anträge in Prüfung, mit leerer Liste nur bestehende Projekte außerhalb des Archivs. Kein Speichervorgang.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "portfolio": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Portfolio-ID aus pmo_portfolio"
+        },
+        "requests": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 70,
+            "description": "Antrags-ID"
+          },
+          "uniqueItems": true,
+          "maxItems": 100,
+          "description": "Eindeutige IDs von Anträgen in Prüfung aus pmo_requests im gewählten Portfolio."
+        },
+        "limit": {
+          "type": "integer",
+          "description": "Anzahl, sonst 25",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "offset": {
+          "type": "integer",
+          "description": "Ab welcher Position, ab 0",
+          "minimum": 0,
+          "maximum": 20000
+        }
+      },
+      "additionalProperties": false,
+      "required": []
+    },
+    "readOnly": true
+  },
+  {
+    "name": "pmo_create_task",
+    "title": "Aufgabe vorschlagen",
+    "description": "Schlägt eine Aufgabe zur örtlichen Bestätigung vor. Meilenstein mit Start gleich Ende und null Minuten.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "project": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Projekt-ID aus pmo_projects"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "Kurzer eindeutiger Titel"
+        },
+        "start": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10,
+          "description": "Beginn (JJJJ-MM-TT)",
+          "format": "date"
+        },
+        "end": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10,
+          "description": "Fälligkeit (JJJJ-MM-TT)",
+          "format": "date"
+        },
+        "person": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Personen-ID aus pmo_capacity"
+        },
+        "priority": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Priorität",
+          "enum": [
+            "high",
+            "normal",
+            "low"
+          ]
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Art der Aufgabe",
+          "enum": [
+            "task",
+            "milestone",
+            "issue"
+          ]
+        },
+        "estimate": {
+          "type": "integer",
+          "description": "Aufwand in Minuten",
+          "minimum": 0,
+          "maximum": 6000000
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "project",
+        "title",
+        "start",
+        "end"
+      ]
+    },
+    "readOnly": false
+  },
+  {
+    "name": "pmo_change_task",
+    "title": "Aufgabenstatus vorschlagen",
+    "description": "Schlägt einen Statuswechsel zur Bestätigung vor. Die Version stammt aus pmo_tasks.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "task": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Aufgaben-ID"
+        },
+        "version": {
+          "type": "integer",
+          "description": "Version der Aufgabe",
+          "minimum": 0,
+          "maximum": 100000000000
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Neuer Stand",
+          "enum": [
+            "todo",
+            "doing",
+            "review",
+            "done"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "task",
+        "version",
+        "status"
+      ]
+    },
+    "readOnly": false
+  },
+  {
+    "name": "pmo_log_time",
+    "title": "Zeitbuchung vorschlagen",
+    "description": "Schlägt eine Zeitbuchung vor. Zeitbuchungen nur nach ausdrücklichem Auftrag und nie automatisch erneut vorschlagen.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "project": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Projekt-ID aus pmo_projects"
+        },
+        "person": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Personen-ID aus pmo_capacity"
+        },
+        "task": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Aufgaben-ID im selben Projekt"
+        },
+        "day": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10,
+          "description": "Buchungstag (JJJJ-MM-TT)",
+          "format": "date"
+        },
+        "minutes": {
+          "type": "integer",
+          "description": "Dauer in Minuten",
+          "minimum": 1,
+          "maximum": 1440
+        },
+        "billable": {
+          "type": "boolean",
+          "description": "Abrechenbar, sonst nein"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "project",
+        "person",
+        "day",
+        "minutes"
+      ]
+    },
+    "readOnly": false
+  },
+  {
+    "name": "pmo_add_risk",
+    "title": "Risiko vorschlagen",
+    "description": "Schlägt ein neues Risiko mit Prüftermin vor.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "project": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Projekt-ID aus pmo_projects"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "Kurzer eindeutiger Titel"
+        },
+        "end": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10,
+          "description": "Fälligkeit (JJJJ-MM-TT)",
+          "format": "date"
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Personen-ID aus pmo_capacity"
+        },
+        "probability": {
+          "type": "integer",
+          "description": "Wahrscheinlichkeit",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "impact": {
+          "type": "integer",
+          "description": "Auswirkung",
+          "minimum": 1,
+          "maximum": 5
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "project",
+        "title",
+        "end",
+        "probability",
+        "impact"
+      ]
+    },
+    "readOnly": false
+  },
+  {
+    "name": "pmo_add_request",
+    "title": "Antrag vorbereiten",
+    "description": "Schlägt einen Antrag als Entwurf vor. Kein Einreichen und keine Freigabe.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "Kurzer eindeutiger Titel"
+        },
+        "portfolio": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Portfolio-ID aus pmo_portfolio"
+        },
+        "start": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10,
+          "description": "Beginn (JJJJ-MM-TT)",
+          "format": "date"
+        },
+        "end": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10,
+          "description": "Fälligkeit (JJJJ-MM-TT)",
+          "format": "date"
+        },
+        "budgetCents": {
+          "type": "integer",
+          "description": "Budget in Eurocent",
+          "minimum": 0,
+          "maximum": 100000000000
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Personen-ID aus pmo_capacity"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "start",
+        "end",
+        "budgetCents"
+      ]
+    },
+    "readOnly": false
+  },
+  {
+    "name": "pmo_create_project",
+    "title": "Projekt vorschlagen",
+    "description": "Schlägt ein Projekt in der Planungsphase vor. Keine automatische Ressourcenbuchung.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "Kurzer eindeutiger Titel"
+        },
+        "portfolio": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Portfolio-ID aus pmo_portfolio"
+        },
+        "start": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10,
+          "description": "Beginn (JJJJ-MM-TT)",
+          "format": "date"
+        },
+        "end": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10,
+          "description": "Fälligkeit (JJJJ-MM-TT)",
+          "format": "date"
+        },
+        "budgetCents": {
+          "type": "integer",
+          "description": "Budget in Eurocent",
+          "minimum": 0,
+          "maximum": 100000000000
+        },
+        "manager": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Personen-ID aus pmo_capacity"
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "description": "Vorgehen",
+          "enum": [
+            "hybrid",
+            "classic",
+            "agile"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "start",
+        "end",
+        "budgetCents"
+      ]
+    },
+    "readOnly": false
+  }
+]

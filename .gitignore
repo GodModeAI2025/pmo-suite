@@ -7,3 +7,11 @@ private/
 .DS_Store
 *.sqlite*
 .cache/
+outlook-dist/
+
+# User-generated workspace backups and data from browser exports
+/pmo-*.json
+/PMO-*.json
+/PMO-*.xlsx
+/PMO-*.csv
+/PMO-*.html

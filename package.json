@@ -1,0 +1,43 @@
+{
+  "name": "pmo-suite",
+  "version": "1.0.0",
+  "description": "Projektportfolios, Kapazitäten und Budgets im Browser mit WebMCP",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=22.16"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "check": "node tools/build.mjs --check",
+    "dev": "node tools/build.mjs && node tools/preview.mjs",
+    "preview": "node tools/preview.mjs",
+    "outlook": "node tools/outlook.mjs",
+    "team": "node server/team.mjs",
+    "lint": "eslint src tools server tests",
+    "test": "npm run check && npm run lint && node --test tests/*.test.mjs",
+    "qa": "node tests/browser.mjs",
+    "qa:restart": "node tests/restart.mjs",
+    "format": "prettier --write 'src/*.js' src/style.css 'tools/*.mjs' 'tests/*.mjs' 'server/*.mjs'",
+    "format:check": "prettier --check 'src/*.js' src/style.css 'tools/*.mjs' 'tests/*.mjs' 'server/*.mjs'"
+  },
+  "dependencies": {
+    "@azure/msal-browser": "5.32.0",
+    "@fontsource-variable/inter": "5.3.2",
+    "@primer/octicons": "19.44.0",
+    "fflate": "0.8.4",
+    "ical.js": "2.2.1",
+    "lucide": "1.94.0",
+    "postal-mime": "4.2.2"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
+    "playwright": "1.66.1",
+    "pngjs": "7.0.0",
+    "prettier": "3.10.3"
+  }
+}
