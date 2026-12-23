@@ -61,6 +61,12 @@ const refs = [
   ['@primer/octicons', 'Octicons · MIT', 'https://github.com/primer/octicons'],
   ['@fontsource-variable/inter', 'Inter · SIL Open Font License 1.1', 'https://github.com/rsms/inter'],
   ['fflate', 'fflate · MIT', 'https://github.com/101arrowz/fflate'],
+  ['age-encryption', 'age-encryption · BSD-3-Clause', 'https://github.com/FiloSottile/typage'],
+  ['@noble/ciphers', 'noble-ciphers · MIT', 'https://github.com/paulmillr/noble-ciphers'],
+  ['@noble/hashes', 'noble-hashes · MIT', 'https://github.com/paulmillr/noble-hashes'],
+  ['@noble/curves', 'noble-curves · MIT', 'https://github.com/paulmillr/noble-curves'],
+  ['@noble/post-quantum', 'noble-post-quantum · MIT', 'https://github.com/paulmillr/noble-post-quantum'],
+  ['@scure/base', 'scure-base · MIT', 'https://github.com/paulmillr/scure-base'],
   ['postal-mime', 'PostalMime · MIT-0', 'https://github.com/postalsys/postal-mime'],
   [
     'ical.js',

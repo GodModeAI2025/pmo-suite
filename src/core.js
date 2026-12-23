@@ -102,6 +102,16 @@ export const initials = (name) => {
 export function assert(ok, message) {
   if (!ok) throw new Error(message)
 }
+// Vom Anwender abgebrochen, also ohne Meldung.
+export class Cancelled extends Error {}
+// Browser melden eigene Fehler auf Englisch.
+export function explain(error) {
+  if (error?.name === 'QuotaExceededError')
+    return 'Der Browserspeicher ist voll. Erstelle eine Sicherung und gib Speicher frei.'
+  if (error instanceof DOMException || error instanceof RangeError)
+    return 'Der Browser hat die Aktion abgebrochen. Lade die Seite neu und versuche es noch einmal.'
+  return error?.message || 'Die Aktion konnte nicht abgeschlossen werden.'
+}
 export function decimal(s) {
   const raw = String(s ?? '')
     .trim()

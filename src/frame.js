@@ -1,6 +1,8 @@
 import { find } from './core.js'
 import { alerts, scopeProjects } from './metrics.js'
 import { I, esc, act, btn, iconBtn, initialsEl, repoLink, select, asOptions, note } from './ui.js'
+import { pref } from './store.js'
+import { protectQuestion } from './protect.js'
 export const sections = [
   [
     'Portfolio',
@@ -90,7 +92,9 @@ export function topbar(c) {
       ? 'Ungesichert'
       : c.repo.kind === 'localstorage'
         ? 'Im Browser'
-        : 'Lokal gespeichert'
+        : c.repo.header
+          ? 'Lokal verschlüsselt gespeichert'
+          : 'Lokal gespeichert'
   return `<div class="bread">${iconBtn('toggleNav', 'Navigation ein- oder ausblenden', 'PanelLeft', '', 'nav-toggle')}<span class="parent">${esc(parent)}</span><span class="crumb-icon">${I('ChevronRight', 14)}</span><strong>${esc(current)}</strong></div>
  <div class="bar-tools">${act('search', '', I('Search', 17) + '<span>Suchen …</span><kbd aria-hidden="true">⌘ K</kbd>', 'search-main', '', 'aria-keyshortcuts="Meta+k Control+k" title="Arbeitsbereich durchsuchen"')}
  ${iconBtn('connectInfo', persist, c.team ? 'CloudCheck' : 'DatabaseZap', '', 'save-state')}
@@ -139,5 +143,28 @@ export function banners(c) {
       'cloud',
       'Cloud'
     )
+  const stuck = c.repo.stuck
+    ? note(
+        'Im Browserspeicher liegen noch lesbare Daten, die sich nicht übernehmen ließen. Gib Speicher frei und lade die Seite neu. Bleibt der Hinweis, sind diese Reste oder deine gespeicherten Ansichten beschädigt.',
+        'warn',
+        'TriangleAlert'
+      )
+    : ''
+  if (c.repo.damaged)
+    return (
+      stuck +
+      note(
+        (c.repo.damaged === 1
+          ? 'Ein Arbeitsbereich ist beschädigt und lässt sich nicht öffnen. '
+          : c.repo.damaged + ' Arbeitsbereiche sind beschädigt und lassen sich nicht öffnen. ') +
+          'Ist davon ein früherer Stand lesbar, setzt ihn die App beim Ändern des Kennworts ein. ' +
+          btn('areas', 'Bereiche verwalten', '', '', 'small'),
+        'warn',
+        'TriangleAlert'
+      )
+    )
+  if (stuck) return stuck
+  if (c.repo.kind === 'indexeddb' && !c.repo.header && !c.s.demo && pref('protect', '') !== 'no')
+    return protectQuestion()
   return ''
 }

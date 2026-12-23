@@ -2,14 +2,14 @@
 
 Plane Vorhaben, entscheide über Projektanträge und vergleiche Termine, Arbeitsaufwand und Kosten. Der Einstieg ist eine einzelne deutschsprachige HTML-Datei. Sie enthält Oberfläche, Symbole, Schrift, Importfunktionen und Beispieldaten.
 
-[Quellcode auf GitHub](https://github.com/GodModeAI2025/pmo-suite) · Das Repository ist privat. Das GitHub-Symbol öffnet es für berechtigte Personen in einem neuen Tab. Die Projektbestände bleiben davon getrennt.
+[Quellcode auf GitHub](https://github.com/GodModeAI2025/pmo-suite) · Das GitHub-Symbol in der App öffnet dieselbe Adresse in einem neuen Tab. Deine Projektbestände liegen nicht dort, sondern in deinem Browser.
 
 ## Sofort ausprobieren
 
 1. Lade [index.html](./index.html) als Datei herunter und öffne sie im Browser. JavaScript muss aktiv sein.
 2. Im **Beispielbereich** siehst du zwölf fiktive Projekte in drei Portfolios. Wähle **Anträge → Budget simulieren** und ändere die Auswahl. Der zusätzliche Bedarf und der verbleibende Rahmen ändern sich sofort. Die Projektanträge bleiben erhalten.
 3. Über den Bereichsnamen oben in der Seitenleiste legst du einen leeren Bereich für deine eigenen Daten an.
-4. Wähle regelmäßig **Einstellungen → Sicherung herunterladen** und verwahre die JSON-Datei geschützt. Beim Wechsel zu einer anderen Adresse oder einem neuen Browser öffnest du die Sicherung dort als Kopie.
+4. Wähle regelmäßig **Einstellungen → Sicherung herunterladen** und verwahre die JSON-Datei geschützt, oder nimm **Verschlüsselt sichern**. Beim Wechsel zu einer anderen Adresse oder einem neuen Browser öffnest du die Sicherung dort als Kopie.
 
 Die App startet ohne Anmeldung. Die lokale Arbeit braucht nach dem Herunterladen keine Verbindung. Die HTML-Datei enthält das Programm. Deine Änderungen speichert der Browser getrennt davon. Wer nur die HTML-Datei kopiert, nimmt seine Projektdaten daher nicht mit.
 
@@ -39,7 +39,9 @@ Eine passende Frage lautet „Welche Projekte sind kritisch, welche Meilensteine
 - **Statische Website** mit derselben HTML-Datei. Für die optionale Microsoft-Anmeldung muss `ms-auth.html` danebenliegen. Eine eigene HTTPS-Adresse oder localhost ist für Integrationen zu bevorzugen.
 - **Gemeinsamer Bestand** über den optionalen Node-Dienst mit SQLite. Ein Teamzugang darf alle Daten dieses Bereichs lesen. Rechte begrenzen Änderungen und bestimmte Ausgaben. Es gibt keine getrennten Leserechte pro Projekt.
 
-Projektbestände, Dateien, frühere Fassungen und Sicherungen enthalten Klartext. Andere Seiten desselben Webursprungs können grundsätzlich denselben Browserspeicher erreichen. Verwende für vertrauliche Bestände einen eigenen Ursprung, ein eigenes Browserprofil und geschützte Sicherungen. Eine öffentliche Projektseite stellt keinen Teamdienst bereit.
+Ohne weitere Einstellung enthalten Projektbestände, Dateien, frühere Fassungen und Sicherungen Klartext. Unter **Einstellungen → Kennwortschutz** kannst du die lokalen Bestände mit AES-256-GCM und einem zufälligen Schlüssel verschlüsseln. Ihn öffnen dein Kennwort (per Argon2id) oder der Ersatzschlüssel. Der Schutz ist freiwillig und ausgeschaltet. Umgeschrieben wird erst, nachdem du den angezeigten Ersatzschlüssel bestätigt hast. Wer Kennwort und Ersatzschlüssel verliert, verliert die Daten. Verschlüsselte Sicherungen nutzen das offene Format [age](https://age-encryption.org) mit einem Kennwort oder mit hybriden Empfängerschlüsseln aus ML-KEM-768 und X25519.
+
+Andere Seiten desselben Webursprungs können grundsätzlich denselben Browserspeicher erreichen. Verwende für vertrauliche Bestände einen eigenen Ursprung, ein eigenes Browserprofil und geschützte Sicherungen. Eine öffentliche Projektseite stellt keinen Teamdienst bereit.
 
 ## Entwicklung
 

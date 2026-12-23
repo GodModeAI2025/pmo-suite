@@ -803,6 +803,8 @@ export function editor(c, t, data = {}, opt = {}) {
   let changed = !!opt.draft,
     alive = true,
     delay
+  // Nur beim Sperren gilt der ungesicherte Text als verloren gegeben.
+  const warn = (event) => c.repo.leaving || event.preventDefault()
   async function persist() {
     clearTimeout(delay)
     if (!allowDraft || !alive || !changed) return
@@ -816,14 +818,17 @@ export function editor(c, t, data = {}, opt = {}) {
     }
     try {
       await c.repo.draft(draftId, draft)
+      window.removeEventListener('beforeunload', warn)
       if (alive)
         $('.form-state', form).textContent =
           'Entwurf im Browser gesichert' +
           (t === 'files' ? ' · Neue Dateien bitte bei Wiederherstellung erneut wählen.' : '')
-    } catch {
-      if (alive)
-        $('.form-state', form).textContent =
-          'Entwurf konnte nicht gesichert werden. Bitte vor dem Verlassen speichern.'
+    } catch (error) {
+      if (!alive) return
+      if (error.changed || c.repo.header) window.addEventListener('beforeunload', warn)
+      $('.form-state', form).textContent = error.changed
+        ? error.message
+        : 'Entwurf konnte nicht gesichert werden. Bitte vor dem Verlassen speichern.'
     }
   }
   const update = () => {
@@ -840,6 +845,7 @@ export function editor(c, t, data = {}, opt = {}) {
   c.onLeave = () => {
     alive = false
     clearTimeout(delay)
+    window.removeEventListener('beforeunload', warn)
     window.removeEventListener('pagehide', persist)
     document.removeEventListener('visibilitychange', persist)
     if (allowDraft && changed) c.repo.draft(draftId).catch(() => {})
