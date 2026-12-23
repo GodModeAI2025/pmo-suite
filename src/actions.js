@@ -46,6 +46,8 @@ import { settingActions } from './settings.js'
 import { connectionActions } from './connections.js'
 import { assistant, acceptSteps, importButton } from './importer.js'
 import { backup, downloadAttachment, exportData } from './files.js'
+import { protectActions } from './protect.js'
+import { sealedActions } from './sealed-backup.js'
 import { candidates } from './scenario.js'
 import { previewTool } from './webmcp.js'
 
@@ -593,4 +595,6 @@ export const actions = {
     c.toast('WebMCP-Freigabe beendet')
   },
   toolLocal: previewTool,
+  ...protectActions,
+  ...sealedActions,
 }

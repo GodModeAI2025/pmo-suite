@@ -27,6 +27,9 @@ import { demoState } from './demo.js'
 import { resume, input, pick, bool } from './forms.js'
 import { fileDialog } from './files.js'
 import { importButton } from './importer.js'
+import { protectItem } from './protect.js'
+import { openSealed } from './sealed-backup.js'
+import { lockKind } from './umschlag.js'
 import { titles } from './frame.js'
 import { defaultDisplay, dashboardChoices, portfolioList } from './dashboard.js'
 const close = () => btn('close', 'Schließen')
@@ -44,7 +47,7 @@ const storeText = (c) =>
     : c.repo.kind === 'memory'
       ? 'Nur Arbeitsspeicher'
       : c.repo.kind === 'indexeddb'
-        ? 'IndexedDB im Browser'
+        ? 'IndexedDB im Browser' + (c.repo.header ? ', verschlüsselt' : '')
         : 'Lokaler Browserspeicher'
 const demoHint =
   'Der Demobereich enthält frei erfundene Beispiele. Für deine Projekte kannst du einen getrennten, leeren Bereich anlegen.'
@@ -76,15 +79,20 @@ export function settings(c) {
    'DatabaseBackup',
    'teal',
    'Sichern und wiederherstellen',
-   '<p>Eine vollständige JSON-Sicherung enthält auch Dokumente und Zeitbuchungen. Bewahre sie geschützt auf. Das Einlesen legt eine eigene Kopie an.</p>' +
+   '<p>Eine vollständige JSON-Sicherung enthält auch Dokumente und Zeitbuchungen. Unverschlüsselt kann sie jeder lesen, der die Datei hat. Das Einlesen legt eine eigene Kopie an.</p>' +
      (!team && c.repo.kind === 'indexeddb'
        ? '<p>Vor jedem Speichern werden bis zu zehn frühere Stände im Browser vorgehalten. Bei großen Anhängen kann es weniger geben.</p>'
        : ''),
-   (allowed(rights, 'export') ? btn('backup', 'Sicherung herunterladen', 'Download') : '') +
+   (allowed(rights, 'export')
+     ? btn('backup', 'Sicherung herunterladen', 'Download') +
+       btn('backupLocked', 'Verschlüsselt sichern', 'LockKeyhole')
+     : '') +
      btn('restore', 'Sicherung öffnen', 'Upload') +
+     btn('ownKey', 'Eigener Schlüssel', 'KeyRound') +
      (!team ? btn('copies', 'Frühere Stände', 'History') + btn('drafts', 'Entwürfe', 'FilePenLine') : '')
  )}
  ${item('ShieldCheck', 'green', 'Rolle und Freigaben', `<p>${team ? esc(team.who) + ' · ' + esc(team.role) + '<br>Jeder App-Zugang hat vollständige Leserechte. Der Dienst prüft jede Änderung.' : 'Lokal verwaltest du den gesamten Bereich selbst. Rollen für gemeinsame Daten vergibt die Administration des optionalen Teamdienstes.'}</p><div class="tags">${rights.map((k) => chip(accessLabels[k], 'slate')).join('') || chip('Nur lesen')}</div>`, btn('page', 'Verbindungen', 'Plug', 'more') + btn('privacy', 'Datenschutz', 'LockKeyhole'))}
+ ${!team && c.repo.kind === 'indexeddb' ? item('LockKeyhole', 'violet', 'Kennwortschutz', ...protectItem(c)) : ''}
  </div>${card('Änderungsverlauf', historyList(s.history, 500), btn('licenses', 'Quellen und Lizenzen', 'BookOpen', '', 'small'))}`
   )
 }
@@ -98,31 +106,34 @@ function cleanDisplay(candidate) {
 }
 export const displayPrefs = (id) => cleanDisplay(pref('display:' + id, {}))
 // Only the layout and portfolio ID are remembered. No report rows or credentials.
-function dashboards(c) {
-  const items = c.team ? c.team.views : pref('views:' + c.s.id, [])
+// Nach dem Einarbeiten von Resten können es mehr als 20 sein. Alle bleiben sichtbar.
+function cleanViews(items) {
   if (!Array.isArray(items)) return []
-  return items
-    .filter(
-      (v) =>
-        v &&
-        typeof v.name === 'string' &&
-        v.name.length <= 60 &&
-        typeof v.portfolio === 'string' &&
-        typeof v.id === 'string' &&
-        /^view_[a-z0-9]{32}$/.test(v.id)
-    )
-    .slice(0, 20)
+  return items.filter(
+    (v) =>
+      v &&
+      typeof v.name === 'string' &&
+      v.name.length <= 60 &&
+      typeof v.portfolio === 'string' &&
+      typeof v.id === 'string' &&
+      /^view_[a-z0-9]{32}$/.test(v.id)
+  )
 }
-function keepDashboards(c, items) {
-  if (c.team) c.team.views = items
-  else
-    assert(
-      setPref('views:' + c.s.id, items),
-      'Der Browser hat das Speichern abgelehnt. Leere den Namen, um die Ansicht nur anzuwenden.'
-    )
+const dashboards = async (c) => cleanViews(c.team ? c.team.views : await c.repo.savedViews(c.s.id))
+async function keepDashboards(c, change) {
+  if (c.team) c.team.views = change(cleanViews(c.team.views))
+  else await c.repo.saveViews(c.s.id, (items) => change(cleanViews(items)))
 }
-function dashboardList(c) {
-  const rows = dashboards(c)
+async function dashboardList(c) {
+  const rows = await dashboards(c).catch((error) => {
+    if (!error.broken) throw error
+  })
+  if (!rows)
+    return note(
+      'Die gespeicherten Ansichten dieses Bereichs sind beschädigt. Neue lassen sich erst speichern, wenn du sie über „Kennwort ändern“ in den Einstellungen entfernt hast.',
+      'warn',
+      'TriangleAlert'
+    )
   if (!rows.length) return ''
   return (
     blockTitle('Meine Ansichten') +
@@ -145,8 +156,8 @@ function dashboardList(c) {
     '</div><hr>'
   )
 }
-function loadView(c, id) {
-  const item = dashboards(c).find((x) => x.id === id)
+async function loadView(c, id) {
+  const item = (await dashboards(c)).find((x) => x.id === id)
   assert(
     item && (!item.portfolio || c.s.portfolios.some((x) => x.id === item.portfolio)),
     'Ansicht und Portfolio prüfen.'
@@ -159,7 +170,7 @@ function loadView(c, id) {
   $('#loadedView').textContent = '„' + item.name + '“ geladen. Mit „Anwenden“ zur Übersicht wechseln.'
 }
 async function deleteView(c, id) {
-  const item = dashboards(c).find((x) => x.id === id)
+  const item = (await dashboards(c)).find((x) => x.id === id)
   assert(item, 'Die Ansicht wurde bereits gelöscht.')
   if (
     await c.confirm(
@@ -169,11 +180,8 @@ async function deleteView(c, id) {
       true
     )
   ) {
-    keepDashboards(
-      c,
-      dashboards(c).filter((x) => x.id !== id)
-    )
-    $('#myDashboards').innerHTML = dashboardList(c)
+    await keepDashboards(c, (rows) => rows.filter((x) => x.id !== id))
+    $('#myDashboards').innerHTML = await dashboardList(c)
     $('#display').elements.scope.focus()
   }
 }
@@ -182,11 +190,12 @@ function assignDisplay(form, display) {
     if (typeof v === 'boolean') form.elements[k].checked = v
     else form.elements[k].value = v
 }
-function custom(c) {
-  const display = c.display
+async function custom(c) {
+  const display = c.display,
+    list = await dashboardList(c)
   c.modal(
     'Dashboard anpassen',
-    `<div id="myDashboards">${dashboardList(c)}</div><form id="display"><p class="form-state" id="loadedView" role="status"></p><div class="fields">
+    `<div id="myDashboards">${list}</div><form id="display"><p class="form-state" id="loadedView" role="status"></p><div class="fields">
  ${pick('scope', 'Portfolio', asOptions(c.s.portfolios, 'Alle Portfolios'), c.portfolio, true)}
  ${Object.entries(dashboardChoices)
    .map(([k, values]) => pick(k, heading[k], values, display[k], k === 'lower'))
@@ -197,7 +206,7 @@ function custom(c) {
       '<span class="spacer"></span>' +
       importButton('display', 'Anwenden')
   )
-  c.submit = () => {
+  c.submit = async () => {
     const form = $('#display')
     const portfolio = form.elements.scope.value
     assert(
@@ -208,18 +217,18 @@ function custom(c) {
     const changed = {}
     for (const key of Object.keys(defaultDisplay))
       changed[key] = key.startsWith('show') ? form.elements[key].checked : form.elements[key].value
-    if (name) {
-      const rows = dashboards(c)
-      assert(
-        rows.length < 20,
-        'Du kannst bis zu 20 Ansichten speichern. Lösche zunächst eine vorhandene Ansicht.'
-      )
-      assert(
-        !rows.some((x) => norm(x.name) === norm(name)),
-        'Dieser Name ist bereits vergeben. Wähle einen anderen Namen oder leere das Feld.'
-      )
-      keepDashboards(c, [{ name, id: uid('view'), portfolio, display: changed }, ...rows])
-    }
+    if (name)
+      await keepDashboards(c, (rows) => {
+        assert(
+          rows.length < 20,
+          'Du kannst bis zu 20 Ansichten speichern. Lösche zunächst eine vorhandene Ansicht.'
+        )
+        assert(
+          !rows.some((x) => norm(x.name) === norm(name)),
+          'Dieser Name ist bereits vergeben. Wähle einen anderen Namen oder leere das Feld.'
+        )
+        return [{ name, id: uid('view'), portfolio, display: changed }, ...rows]
+      })
     c.display = changed
     c.portfolio = portfolio
     if (!setPref('display:' + c.s.id, c.display)) c.toast('Die Einstellungen gelten nur in diesem Tab.')
@@ -266,8 +275,8 @@ async function areas(c) {
           (
             a
           ) => `<div class="list-item">${circle(a.demo ? 'PanelsTopLeft' : 'Building2', a.demo ? 'blue' : 'violet', 17)}
- <div class="line"><strong>${esc(a.name)}</strong><small>${a.demo ? 'Demo · ' : ''}${a.count} ${a.count === 1 ? 'Projekt' : 'Projekte'} · ${fmtTime(a.updated)} · ${a.id.slice(-5)}</small></div>
- ${a.id === c.s.id ? chip('Aktiv', 'green', true) : btn('switchArea', 'Öffnen', 'ArrowRight', a.id, 'small')}${a.id !== c.s.id && a.id !== c.localArea ? iconBtn('erase', 'Bereich löschen, ' + a.name, 'Trash2', a.id, 'danger-text') : ''}</div>`
+ <div class="line"><strong>${esc(a.name)}</strong><small>${a.broken ? 'Beschädigt, nicht lesbar' : `${a.demo ? 'Demo · ' : ''}${a.count} ${a.count === 1 ? 'Projekt' : 'Projekte'} · ${fmtTime(a.updated)}`} · ${a.id.slice(-5)}</small></div>
+ ${a.id === c.s.id ? chip('Aktiv', 'green', true) : a.broken ? '' : btn('switchArea', 'Öffnen', 'ArrowRight', a.id, 'small')}${a.id !== c.s.id && a.id !== c.localArea ? iconBtn('erase', 'Bereich löschen, ' + a.name, 'Trash2', a.id, 'danger-text') : ''}</div>`
         )
         .join('')}</div>
  <div class="actions">${btn('createDemo', 'Neue Demo', 'Sparkles')}${btn('restore', 'Sicherung öffnen', 'Upload')}${!c.team ? btn('team', 'Teamdienst', 'Cloud') : ''}</div>
@@ -344,35 +353,41 @@ async function drafts(c, showEmpty = true) {
   c.drafts = list
 }
 export function restore(c) {
-  fileDialog('.json,application/json', (file) =>
+  fileDialog('.json,.age,application/json', (file) =>
     c.guard(async () => {
-      assert(file.size <= MAXJSON, 'Die JSON-Datei ist größer als 42 MiB.')
-      const s = parseBackup(await file.text())
-      if (
-        await c.confirm(
-          'Sicherung als Kopie öffnen?',
-          keyval([
-            ['Bereich', esc(s.name)],
-            ['Projekte', s.projects.length],
-            ['Aufgaben', s.tasks.length],
-            ['Stand', fmtTime(s.updated)],
-          ]) +
-            note(
-              'Die Daten bleiben im Browser. Dokumente aus unbekannten Quellen bitte vor dem Öffnen prüfen. Wiederhergestellte Stoppuhren laufen weiter.'
-            ),
-          'Als Kopie öffnen'
-        )
-      ) {
-        c.switchArea(await c.repo.add(s))
-        c.toast('Sicherung als eigener Bereich geöffnet')
-      }
+      // The encrypted form is slightly larger than its content, which parseBackup checks again.
+      assert(file.size <= MAXJSON * 1.01, 'Die Sicherung ist größer als 42 MiB.')
+      const bytes = new Uint8Array(await file.arrayBuffer())
+      if (lockKind(bytes)) openSealed(c, bytes, (text) => restoreText(c, text))
+      else await restoreText(c, new TextDecoder().decode(bytes))
     })
   )
+}
+async function restoreText(c, text) {
+  const s = parseBackup(text)
+  if (
+    await c.confirm(
+      'Sicherung als Kopie öffnen?',
+      keyval([
+        ['Bereich', esc(s.name)],
+        ['Projekte', s.projects.length],
+        ['Aufgaben', s.tasks.length],
+        ['Stand', fmtTime(s.updated)],
+      ]) +
+        note(
+          'Die Daten bleiben im Browser. Dokumente aus unbekannten Quellen bitte vor dem Öffnen prüfen. Wiederhergestellte Stoppuhren laufen weiter.'
+        ),
+      'Als Kopie öffnen'
+    )
+  ) {
+    c.switchArea(await c.repo.add(s))
+    c.toast('Sicherung als eigener Bereich geöffnet')
+  }
 }
 function privacy(c) {
   c.modal(
     'Daten und Datenschutz',
-    `<h3>Lokaler Betrieb</h3><p>Arbeitsbereiche, Versionen und Entwürfe liegen im Browserprofil. Sie sind hier nicht durch ein eigenes Kennwort verschlüsselt. Jeder mit Zugriff auf dasselbe Profil kann sie einsehen. Auch andere Seiten desselben Ursprungs können Browserdaten lesen. Verwende für vertrauliche Bestände einen eigenen Ursprung, ein separates Profil und eine geschützte Sicherung.</p>
+    `<h3>Lokaler Betrieb</h3><p>Arbeitsbereiche, Versionen und Entwürfe liegen im Browserprofil. ${c.repo.header ? 'Sie sind mit deinem Kennwort verschlüsselt. Lesbar bleiben Farbmodus, Aufbau der Übersicht, zufällige Kennungen von Bereichen und gewählter Person, Versionsnummern sowie Zahl und Größe der Einträge.' : 'Sie sind nicht verschlüsselt. Jeder mit Zugriff auf dasselbe Profil kann sie einsehen, auch andere Seiten desselben Ursprungs. In den Einstellungen kannst du einen Kennwortschutz einrichten.'} Verwende für vertrauliche Bestände einen eigenen Ursprung, ein separates Profil und eine geschützte Sicherung.</p>
  <p>Die HTML-Datei enthält die App. Nach einem Umzug, beim Wechsel der Website oder in einem neuen Browser öffnest du deine Daten über die JSON-Sicherung. Privates Surfen und Speicherbereinigung können lokale Daten entfernen.</p>
  <h3>Externe Dienste</h3><p>Die App lädt keine Analyse-, Schrift- oder Werbedienste. Verbindungen zum Teamdienst und zu Microsoft richtest du selbst ein. WebMCP wird für diesen Tab freigegeben und kann Informationen an den gewählten Assistenten weiterreichen. Wer einen externen Dokumentenlink öffnet, verbindet sich mit dessen Adresse.</p>
  <h3>Freigaben im Team</h3><p>Alle regulären App-Zugänge des Teamdienstes können den vollständigen gemeinsamen Bestand lesen, einschließlich Kosten, Personen und Dokumenten. Die Schreibrechte prüft der Server. Der gesonderte Berichtszugang ist auf die OData-Tabellen begrenzt.</p>`,
@@ -451,7 +466,7 @@ async function probe(c) {
 function search(c) {
   c.modal(
     'Arbeitsbereich durchsuchen',
-    `<label class="query big">${I('Search', 19)}<input type="search" id="searchBox" aria-label="In allen Bereichen suchen" autofocus placeholder="Projekt, Person, Aufgabe oder Bereich …"></label><div id="found" class="list"></div>`,
+    `<label class="query big">${I('Search', 19)}<input type="search" id="searchBox" autocomplete="off" aria-label="In allen Bereichen suchen" autofocus placeholder="Projekt, Person, Aufgabe oder Bereich …"></label><div id="found" class="list"></div>`,
     close()
   )
   const current = $('#searchBox'),
@@ -629,8 +644,11 @@ export const settingActions = {
           '„' +
             esc(data.name) +
             '“ samt ' +
-            data.count +
-            ' Projekten, Versionskopien und Entwürfen aus diesem Browser entfernen? Diese Aktion ist endgültig.',
+            (data.broken ? 'allen' : data.count) +
+            ' Projekten, Versionskopien und Entwürfen aus diesem Browser entfernen? Diese Aktion ist endgültig.' +
+            (data.broken
+              ? ' Einen noch lesbaren früheren Stand holt „Kennwort ändern“ in den Einstellungen zurück.'
+              : ''),
           'warn'
         ),
         'Dauerhaft löschen',
@@ -639,6 +657,7 @@ export const settingActions = {
     ) {
       await c.repo.erase(id, c.s.id, data.rev)
       await areas(c)
+      c.render()
       c.toast('Bereich gelöscht')
     }
   },

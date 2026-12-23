@@ -130,7 +130,7 @@ export function taskRows(c) {
 }
 export const statusPicker = (t, rights) =>
   allowed(rights, 'tasks')
-    ? `<label class="picker small status-pick">${I('CircleDot', 14)}<select data-move="${t.id}" aria-label="Status, ${esc(t.title)}">${Object.entries(
+    ? `<label class="picker small status-pick">${I('CircleDot', 14)}<select autocomplete="off" data-move="${t.id}" aria-label="Status, ${esc(t.title)}">${Object.entries(
         statuses
       )
         .map(([v, n]) => `<option value="${v}" ${t.status === v ? 'selected' : ''}>${n}</option>`)

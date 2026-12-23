@@ -103,7 +103,7 @@ export async function layout(
     await start(p, url)
     if (zoom !== 100) await p.evaluate((z) => (document.documentElement.style.fontSize = z + '%'), zoom)
     assert.equal(await p.locator('html').getAttribute('data-tone'), dark ? 'dark' : 'light')
-    const repo = p.getByRole('link', { name: 'Privates Projekt auf GitHub öffnen, neuer Tab' })
+    const repo = p.getByRole('link', { name: 'Projekt auf GitHub öffnen, neuer Tab' })
     assert.equal(await repo.count(), 1)
     assert.equal(await repo.getAttribute('href'), 'https://github.com/GodModeAI2025/pmo-suite')
     assert.equal(await repo.getAttribute('rel'), 'noopener noreferrer')

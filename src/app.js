@@ -1,14 +1,18 @@
-import { find, assert } from './core.js'
+import { find, assert, explain } from './core.js'
 import { $, $$, btn, esc, note } from './ui.js'
 import { attachOutlook } from './outlook.js'
 import { Session } from './session.js'
 import { actions, filter, move, step, shiftTask } from './actions.js'
 import { scenarioResults } from './scenario.js'
 import { newRow } from './forms.js'
+import { pref } from './store.js'
+import { unlock } from './protect.js'
 
 const c = new Session()
 const dialog = $('#dialog')
 dialog.oncancel = (e) => {
+  // Eine abgebrochene Dateiauswahl schickt ihr cancel bis hierher.
+  if (e.target !== dialog) return
   e.preventDefault()
   c.guard(() => c.dismiss())
 }
@@ -46,7 +50,8 @@ document.addEventListener(
 let suppress = null
 document.addEventListener('click', (e) => {
   const button = e.target.closest('[data-act]')
-  if (!button || button.disabled || button.closest('[inert]') || c.busy) return
+  if (!button || button.disabled || button.closest('[inert]')) return
+  if (c.busy && !(c.stop && button.dataset.act === 'close')) return
   if (suppress && suppress === button) {
     e.preventDefault()
     suppress = null
@@ -78,6 +83,8 @@ document.addEventListener('click', (e) => {
   })
 })
 document.addEventListener('keydown', (e) => {
+  // Nach einem abgelehnten cancel schließt das nächste Escape den Dialog, ohne die Seite zu fragen.
+  if (e.key === 'Escape' && c.busy && !c.stop) return e.preventDefault()
   if (e.key === 'Escape' && c.navOpen && !$('dialog[open]')) {
     actions.hideNav(c)
     return
@@ -255,9 +262,10 @@ document.addEventListener('pointerdown', (e) => {
 window.addEventListener('afterprint', () => $('#paper').replaceChildren())
 async function start() {
   try {
-    const area = await c.repo.init()
+    const area = await c.repo.init((read) => unlock(c, read))
     c.switchArea(area)
     attachOutlook(c)
+    if (c.repo.adopted) c.toast('Bereiche aus dem Notspeicher übernommen. Du findest sie in der Liste.', 8000)
     c.repo.notice = (id, rev) => {
       if (!c.team && id === c.s.id && rev !== c.s.rev) c.refresh()
     }
@@ -276,6 +284,8 @@ async function start() {
     })
     window.addEventListener('pageshow', (event) => {
       if (event.persisted) {
+        // Ein anderes Fenster kann den Schutz inzwischen eingerichtet haben.
+        if (c.repo.header || pref('protected', false)) return c.repo.leave()
         if (c.team?.stopped) c.guard(() => actions.disconnect(c))
         else c.render()
       }
@@ -289,9 +299,10 @@ async function start() {
     const pending = await c.repo.drafts(area.id)
     if (pending.length && c.s === area && !$('dialog[open]')) c.guard(() => actions.drafts(c))
   } catch (error) {
+    if (error.changed) return location.reload()
     $('#main').innerHTML =
-      `<section class="card info-card"><h1>Bereich konnte nicht geöffnet werden</h1>${note(esc(error.message), 'warn')}
-  <p>Die gespeicherten Daten werden nicht zurückgesetzt. Öffne eine vorhandene Sicherung oder versuche es erneut.</p><div class="actions">${btn('retry', 'Erneut versuchen', 'RefreshCw')}${btn('restore', 'Sicherung öffnen', 'Upload')}</div></section>`
+      `<section class="card info-card"><h1>Bereich konnte nicht geöffnet werden</h1>${note(esc(explain(error)), 'warn')}
+  <p>Die gespeicherten Daten werden nicht zurückgesetzt. ${pref('protected', false) ? 'Schließe andere Fenster der PMO Suite oder starte den Browser neu, oft sind sie danach wieder da. Löschen ist der letzte Ausweg.' : 'Öffne eine vorhandene Sicherung oder versuche es erneut.'}</p><div class="actions">${btn('retry', 'Erneut versuchen', 'RefreshCw')}${pref('protected', false) ? btn('startOver', 'Daten löschen und neu beginnen', 'Trash2') : btn('restore', 'Sicherung öffnen', 'Upload')}</div></section>`
     actions.retry = () => location.reload()
   }
 }

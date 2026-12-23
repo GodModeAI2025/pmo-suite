@@ -36,7 +36,7 @@ export const link = (url, content, cls = 'text-link', label = '') =>
     : ''
 export const repoLink = () =>
   __PROJECT_URL__
-    ? link(__PROJECT_URL__, I('Github', 21), 'icon-btn git', 'Privates Projekt auf GitHub öffnen, neuer Tab')
+    ? link(__PROJECT_URL__, I('Github', 21), 'icon-btn git', 'Projekt auf GitHub öffnen, neuer Tab')
     : iconBtn('code', 'GitHub und Quellpaket', 'Github', '', 'git')
 export const chip = (text, color = 'slate', dot = false) =>
   `<span class="chip ${color}">${dot ? '<i></i>' : ''}${esc(text)}</span>`
@@ -151,14 +151,14 @@ export const personOpts = (s, placeholder = 'Alle Personen') =>
         : '')
   )
 export function select(name, title, items, selected, icon = '', cls = '') {
-  return `<label class="picker ${cls}" title="${esc(title)}">${I(icon, 16)}<select aria-label="${esc(title)}" data-filter="${name}">${options(items, selected)}</select>${I('ChevronDown', 15)}</label>`
+  return `<label class="picker ${cls}" title="${esc(title)}">${I(icon, 16)}<select autocomplete="off" aria-label="${esc(title)}" data-filter="${name}">${options(items, selected)}</select>${I('ChevronDown', 15)}</label>`
 }
 export const toggle = (filter, choices, selected, title) =>
   `<div role="group" aria-label="${esc(title)}" class="toggle">${choices.map(([val, label, icon]) => act('switch', filter + ':' + val, I(icon, 15) + esc(label), '', label, 'aria-pressed="' + (String(val) === String(selected)) + '"')).join('')}</div>`
 export const tabs = (items, selected, action = 'tab') =>
   `<nav class="tabs" aria-label="Ansicht">${items.map(([id, text, icon]) => act(action, id, I(icon, 15) + esc(text), '', '', 'aria-current="' + (id === selected ? 'page' : 'false') + '"')).join('')}</nav>`
 export const queryInput = (value, title = 'Suchen …') =>
-  `<label class="query">${I('Search', 16)}<input type="search" aria-label="${esc(title)}" value="${esc(value)}" placeholder="${esc(title)}" data-filter="q"></label>`
+  `<label class="query">${I('Search', 16)}<input type="search" autocomplete="off" aria-label="${esc(title)}" value="${esc(value)}" placeholder="${esc(title)}" data-filter="q"></label>`
 export const toolbar = (...items) => `<div class="toolbar">${items.join('')}</div>`
 export function table(head, rows, label, cls = '') {
   return `<div class="scroll"><table class="grid-table ${cls}" aria-label="${esc(label)}"><thead><tr>${head.map((h) => (typeof h === 'string' ? '<th scope="col">' + (h ? esc(h) : '<span class="sr">Aktionen</span>') + '</th>' : `<th scope="col" ${h.sort ? 'aria-sort="' + h.sort + '"' : ''}>${h.label}</th>`)).join('')}</tr></thead><tbody>${rows.map((row) => '<tr>' + row.map((v) => '<td>' + v + '</td>').join('') + '</tr>').join('')}</tbody></table></div>`

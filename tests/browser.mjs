@@ -10,6 +10,7 @@ import { sales } from './check-sales.mjs'
 import { exchange, reports } from './check-exchange.mjs'
 import { together, recovery, team } from './check-sync.mjs'
 import { office, graphTest } from './check-office.mjs'
+import * as schutz from './check-schutz.mjs'
 import { native, preview, conflict } from './check-webmcp.mjs'
 const args = process.argv.slice(2)
 const full = args.includes('--full')
@@ -50,6 +51,18 @@ for (const kind of engines) {
   test('Berichte', () => reports(kind, loc))
   test('Zwei Fenster', () => together(kind, url))
   test('Wiederanlauf', () => recovery(kind, url))
+  test('Kennwortschutz', () => schutz.protection(kind, loc))
+  test('Kennwortschutz bei Störfällen', () => schutz.incidents(kind, loc))
+  test('Kennwortschutz und eigene Ansichten', () => schutz.viewsMove(kind, loc))
+  test('Kennwortschutz bei vollem Speicher', () => schutz.fullStorage(kind, loc))
+  test('Kennwortschutz im alten Fenster', () => schutz.oldWindow(kind, url))
+  test('Kennwortschutz beim Sperren', () => schutz.slowLock(kind, url))
+  test('Kennwortschutz bei offener Eingabe', () => schutz.lateInput(kind, url))
+  test('Kennwortschutz bei beschädigtem Bereich', () => schutz.damagedArea(kind, loc))
+  test('Kennwortschutz mit mehreren Fenstern', () => schutz.severalWindows(kind, loc))
+  test('Kennwortschutz bei stummer Blockade', () => schutz.silentBlock(kind, url))
+  test('Kennwortschutz ohne Antwort', () => schutz.noAnswer(kind, url))
+  test('Verschlüsselte Sicherung', () => schutz.sealedBackup(kind, loc))
   test('Teamdienst', () => team(kind))
   if (!process.env.PMO_TEST_URL) {
     test('Outlook mit Testdaten', () => office(kind))

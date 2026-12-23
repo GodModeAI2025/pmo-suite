@@ -225,7 +225,8 @@ select:disabled,
   outline-offset: 3px;
 }
 :focus:not(:focus-visible),
-#main:focus {
+#main:focus,
+#dialog:focus {
   outline: none;
 }
 ::selection {
@@ -1031,6 +1032,9 @@ svg.icon {
 }
 #notice:not(:empty) {
   padding: var(--gap) var(--pad) 0;
+}
+#notice > .note.warn + .note.warn {
+  margin-top: 8px;
 }
 #main {
   padding: clamp(22px, 2.1vw, 36px) var(--pad) max(76px, env(safe-area-inset-bottom));
@@ -2527,6 +2531,10 @@ svg.icon {
   gap: 14px;
   align-items: stretch;
 }
+body > .info-card {
+  width: min(34rem, 100% - 32px);
+  margin: 14vh auto 0;
+}
 .info-card h2 {
   font-size: 1.14rem;
   line-height: 1.42;
@@ -2711,6 +2719,10 @@ dialog::backdrop {
 }
 .modal-foot .danger-text:first-child {
   margin-right: auto;
+}
+#modalState:not(:empty) {
+  padding: 13px 24px;
+  font-size: 0.815rem;
 }
 #modalError {
   background: color-mix(in srgb, var(--red) 7%, var(--surface));

@@ -1,4 +1,4 @@
-import { find, grants, fmtClock, assert, today, monday, month, addDays } from './core.js'
+import { find, grants, fmtClock, assert, explain, Cancelled, today, monday, month, addDays } from './core.js'
 import { $, $$, esc, I, act, btn, iconBtn } from './ui.js'
 import { pref, setPref, Repository, AccessEnded } from './store.js'
 import { Conflict } from './schema.js'
@@ -177,7 +177,9 @@ export class Session {
     try {
       return await run()
     } catch (error) {
-      const text = error?.message || 'Die Aktion konnte nicht abgeschlossen werden.'
+      // Nach dem Sperren ist die Seite leer, eine Meldung hätte keinen Platz mehr.
+      if (error instanceof Cancelled || this.repo?.leaving) return
+      const text = explain(error)
       if (error instanceof Conflict) await this.refresh(false).catch(() => {})
       this.message(text)
     }
@@ -207,6 +209,8 @@ export class Session {
       'driveFiles',
       'detail',
       'modalRow',
+      'keepSpare',
+      'keepKey',
     ])
       this[key] = null
     $('#dialog').onkeydown = null
@@ -221,6 +225,7 @@ export class Session {
     this.returnFocus = null
   }
   async dismiss() {
+    if (this.stop) return this.stop()
     if (!this.busy && (!this.beforeLeave || (await this.beforeLeave()))) this.close()
   }
   modal(title, body, foot = btn('close', 'Schließen'), opt = {}) {
@@ -230,10 +235,13 @@ export class Session {
     }
     this.clear()
     d.className = opt.wide ? 'wide' : ''
-    d.innerHTML = `<div class="modal-head"><h2 id="modalHeading">${esc(title)}</h2>${iconBtn('close', 'Fenster schließen', 'X')}</div><div class="modal-body">${body}</div><div id="modalError" role="alert" tabindex="-1" hidden></div><div class="modal-foot">${foot}</div>`
+    d.innerHTML = `<div class="modal-head"><h2 id="modalHeading">${esc(title)}</h2>${iconBtn('close', 'Fenster schließen', 'X')}</div><div class="modal-body">${body}</div><div id="modalError" role="alert" tabindex="-1" hidden></div><div id="modalState" role="status"></div><div class="modal-foot">${foot}</div>`
+    // With password protection, the browser should not keep entries, neither for its own suggestions
+    // nor in its session file. Firefox ignores the form's setting for textarea and select.
+    if (this.repo.header) for (const el of $$('form,textarea,select', d)) el.autocomplete = 'off'
     if (!d.open) d.showModal()
     const focus = $(
-      '[autofocus],input[type=text]:not(:disabled),input[type=search],input:not([type]):not(:disabled)',
+      '[autofocus],input[type=text]:not(:disabled),input[autocomplete$=-password],input[type=search],input:not([type]):not(:disabled)',
       d
     )
     if (!this.mobile.matches && focus && focus.getClientRects().length) focus.focus({ preventScroll: true })
@@ -301,7 +309,8 @@ export class Session {
       $('#side nav').scrollTop = scroll
       $('#bar').innerHTML = topbar(this)
       $('#notice').innerHTML = banners(this) + outlookPanel(this)
-      document.title = headingFor(this) + ' · PMO Suite'
+      // Titles end up in the browser history, where the password protection does not reach.
+      document.title = (this.repo.header ? '' : headingFor(this) + ' · ') + 'PMO Suite'
     }
     $('#main').innerHTML = next
     $$(selector).forEach((el, i) => {
@@ -409,7 +418,7 @@ export class Session {
   }
   async refresh(force = false) {
     if (force) assert(this.s && !this.busy && !this.moving, 'Bitte zuerst die laufende Änderung abschließen.')
-    if (!this.s || this.busy || this.moving) return
+    if (!this.s || this.busy || this.moving || this.repo.leaving) return
     if (this.refreshing) {
       const when = this.epoch
       await this.refreshing
@@ -461,9 +470,14 @@ export class Session {
           if (force) throw error
           return
         }
-        if (this.error !== error.message) {
-          this.error = error.message
+        const text = explain(error)
+        if (this.error !== text) {
+          this.error = text
           this.render()
+          // Der Hinweis auf der Seite liegt hinter dem offenen Formular. Steht er dort schon, womöglich
+          // mit dem Zusatz zum Ersatzschlüssel, bleibt er.
+          const shown = $('#modalError:not([hidden])')?.textContent
+          if (error.changed && $('#dialog').open && !shown?.includes(text)) this.message(text)
         }
         if (force) throw error
       }
